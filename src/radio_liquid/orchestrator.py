@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import random
 import socket
+import uuid
 from pathlib import Path
 
 from .config import StationConfig, load_station
 from .models import RadioSegment
+from .news import fetch_top_stories, format_headlines
 from .script_factory import create_client, generate_segment
 from .tts import synthesize_segment
 
@@ -66,8 +68,6 @@ async def generate_and_queue(
     banter_dir: Path,
 ) -> Path | None:
     """Generate a single DJ segment and queue it."""
-    import uuid
-
     client = create_client(config)
 
     try:
@@ -96,13 +96,27 @@ async def generate_and_queue(
     return wav_path
 
 
-def _pick_segment() -> tuple[str, str]:
-    """Decide what segment to generate next."""
-    roll = random.random()
-    if roll < 0.25:
-        return "news_break", random.choice(NEWS_CONTEXTS)
-    else:
-        return "music_segue", random.choice(SEGUE_CONTEXTS)
+async def _fetch_news(config: StationConfig, seen_ids: set[int]) -> tuple[str, str]:
+    """Fetch fresh headlines, mark them seen, return segment type and context."""
+    nc = config.news
+    stories = await fetch_top_stories(
+        count=nc.stories_per_break,
+        fetch_depth=nc.fetch_depth,
+        seen_ids=seen_ids,
+    )
+    if stories:
+        for s in stories:
+            seen_ids.add(s["id"])
+        headlines = format_headlines(stories)
+        context = (
+            f"Here are today's top tech headlines from Hacker News:\n{headlines}\n\n"
+            f"Pick 2-3 of these to riff on in your news break."
+        )
+        print(f"  [news] Fetched {len(stories)} fresh headlines ({len(seen_ids)} total seen)")
+        return "news_break", context
+
+    print("  [news] No fresh headlines, using generic context")
+    return "news_break", random.choice(NEWS_CONTEXTS)
 
 
 async def run(station_path: str):
@@ -111,14 +125,18 @@ async def run(station_path: str):
     banter_dir = Path(config.queue.banter_dir)
     banter_dir.mkdir(parents=True, exist_ok=True)
     timing = config.timing
+    nc = config.news
+    seen_ids: set[int] = set()
 
     print(f"=== {config.name} Orchestrator ===")
     print(f"DJ: {config.dj.name}")
     print(f"Music block: {timing.music_block_minutes[0]}-{timing.music_block_minutes[1]} min")
-    print(f"News every: ~{timing.news_interval_minutes} min")
+    print(f"News: {nc.stories_per_break} stories/break, "
+          f"force every {nc.force_news_every} cycles, "
+          f"{nc.news_chance:.0%} random chance, "
+          f"scanning top {nc.fetch_depth}")
     print()
 
-    # Generate an intro on startup
     print("[intro] Opening the show...")
     await generate_and_queue(
         config, "intro", "Opening the show for a new listening session", banter_dir
@@ -132,11 +150,16 @@ async def run(station_path: str):
 
         cycle += 1
 
-        # Every N cycles, force a news break
-        if cycle % 2 == 0:
-            seg_type, context = "news_break", random.choice(NEWS_CONTEXTS)
+        is_news = False
+        if nc.force_news_every > 0 and cycle % nc.force_news_every == 0:
+            is_news = True
+        elif random.random() < nc.news_chance:
+            is_news = True
+
+        if is_news:
+            seg_type, context = await _fetch_news(config, seen_ids)
         else:
-            seg_type, context = _pick_segment()
+            seg_type, context = "music_segue", random.choice(SEGUE_CONTEXTS)
 
         print(f"[{seg_type}] Generating segment #{cycle}...")
         await generate_and_queue(config, seg_type, context, banter_dir)

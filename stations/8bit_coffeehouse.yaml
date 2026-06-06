@@ -23,6 +23,13 @@ dj:
     - "Back to the grind — and I don't mean the coffee."
     - "Ctrl+S your progress, we'll be right back."
 
+news:
+  source: "hackernews"
+  stories_per_break: 5
+  fetch_depth: 30
+  news_chance: 0.25
+  force_news_every: 2
+
 news_topics:
   - technology
   - programming

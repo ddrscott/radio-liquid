@@ -87,6 +87,14 @@ class QueueConfig(BaseModel):
     banter_dir: str = Field(default="queue/banter", description="Directory for DJ banter segments")
 
 
+class NewsConfig(BaseModel):
+    source: Literal["hackernews"] = "hackernews"
+    stories_per_break: int = Field(default=5, description="Headlines to fetch per news break")
+    fetch_depth: int = Field(default=30, description="How deep into the top stories to scan for fresh ones")
+    news_chance: float = Field(default=0.25, description="Probability of a random cycle being a news break (0.0-1.0)")
+    force_news_every: int = Field(default=2, description="Force a news break every N cycles (0 to disable)")
+
+
 class StationConfig(BaseModel):
     name: str = Field(description="Station display name")
     tagline: str = Field(default="", description="Short station slogan")
@@ -97,6 +105,7 @@ class StationConfig(BaseModel):
         description="Overall tone guidance for all generated content",
     )
     dj: DJPersona
+    news: NewsConfig = Field(default_factory=NewsConfig)
     news_topics: list[str] = Field(
         default_factory=list,
         description="Topics for news break segments (e.g. 'technology', 'gaming')",
