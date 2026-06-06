@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# External model repos
+ace-step/
+
+# Generated audio and runtime files
+queue/
+station.liq
+
+# Icecast runtime logs
+icecast/log/

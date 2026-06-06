@@ -1,0 +1,88 @@
+name: "Pixel Brew FM"
+tagline: "Lo-fi beats. High-res focus."
+description: >
+  An 8-bit coffeehouse radio station designed for deep work sessions.
+  Chiptune and retro game-inspired ambient music keeps you in the zone,
+  while periodic tech news breaks give your brain a healthy reset.
+genre: "chiptune / lo-fi 8-bit / retro ambient"
+tone: >
+  Warm, nerdy, understated humor. Never loud or manic.
+  The vibe is a cozy coffeehouse where the barista knows way too much
+  about both espresso extraction and CPU architectures.
+
+dj:
+  name: "DJ Pixel"
+  style: >
+    Weird Al-inspired — quirky but smart. Loves nerdy wordplay and puns
+    that make you groan and grin at the same time. Keeps segments short
+    and punchy. References retro games, sci-fi, and tech culture naturally.
+    Never condescending, always enthusiastic. Treats listeners like fellow
+    nerds who are in on the joke.
+  catchphrases:
+    - "Keep those pixels caffeinated, folks."
+    - "Back to the grind — and I don't mean the coffee."
+    - "Ctrl+S your progress, we'll be right back."
+
+news_topics:
+  - technology
+  - programming
+  - open source
+  - AI
+  - gaming
+  - science
+
+vllm:
+  model: "Qwen/Qwen3-8B-AWQ"
+  base_url: "http://10.5.0.2:8100/v1"
+  api_key: "local-radio"
+  gpu_memory_utilization: 0.40
+  max_model_len: 4096
+
+tts:
+  engine: "dia"
+  voice_map:
+    DJ Pixel: "af_heart"
+  sample_rate: 44100
+  output_format: "wav"
+
+music:
+  library_path: "./music/8bit_coffeehouse"
+  genres:
+    - chiptune
+    - 8-bit
+    - lo-fi chiptune
+    - retro game ambient
+    - pixel art vibes
+  fallback_playlist: "fallback_8bit"
+  generation:
+    enabled: true
+    engine: "acestep"
+    base_url: "http://localhost:8001"
+    model_variant: "turbo"
+    default_duration: 120
+    default_bpm: 110
+    inference_steps: 8
+    guidance_scale: 7.0
+    prompt_template: >
+      8-bit chiptune coffeehouse lo-fi, relaxing retro game soundtrack,
+      warm pixel art vibes, mellow chip-hop beats, focus music,
+      NES-inspired ambient with soft arpeggios
+
+timing:
+  music_block_minutes: [15, 25]
+  dj_segment_max_seconds: 45
+  news_interval_minutes: 30
+
+stream:
+  format: "icecast"
+  host: "localhost"
+  port: 8888
+  mount: "/pixelbrew"
+  password: "CHANGEME"
+  bitrate: 192
+  station_url: ""
+
+queue:
+  base_dir: "queue"
+  music_dir: "queue/music"
+  banter_dir: "queue/banter"

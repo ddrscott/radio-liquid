@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, Field
+
+
+class DJPersona(BaseModel):
+    name: str = Field(description="On-air name of the DJ")
+    style: str = Field(description="Personality description used in LLM system prompts")
+    catchphrases: list[str] = Field(default_factory=list, description="Signature phrases the DJ uses")
+
+
+class VLLMConfig(BaseModel):
+    model: str = "Qwen/Qwen3-8B-AWQ"
+    base_url: str = "http://localhost:8100/v1"
+    api_key: str = "local-radio"
+    gpu_memory_utilization: float = 0.40
+    max_model_len: int = 4096
+
+
+class TTSConfig(BaseModel):
+    engine: Literal["dia", "kokoro", "orpheus"] = "dia"
+    voice_map: dict[str, str] = Field(
+        default_factory=dict,
+        description="Mapping of DJ persona name to voice ID or reference audio path",
+    )
+    sample_rate: int = 44100
+    output_format: Literal["wav", "mp3"] = "wav"
+
+
+class MusicGenConfig(BaseModel):
+    enabled: bool = Field(default=False, description="Enable AI music generation")
+    engine: Literal["acestep"] = "acestep"
+    base_url: str = "http://localhost:8001"
+    model_variant: Literal["turbo", "xl-turbo"] = "turbo"
+    default_duration: int = Field(default=120, description="Default track duration in seconds")
+    default_bpm: int = Field(default=110, description="Default beats per minute")
+    inference_steps: int = Field(default=8, description="Diffusion steps (fewer = faster, more = higher quality)")
+    guidance_scale: float = Field(default=7.0, description="Prompt adherence strength")
+    prompt_template: str = Field(
+        default="",
+        description="Base prompt template for music generation; the LLM can expand on this per-track",
+    )
+
+
+class MusicConfig(BaseModel):
+    library_path: str = Field(description="Path to pre-existing music files (fallback/supplemental)")
+    genres: list[str] = Field(default_factory=list)
+    fallback_playlist: str = Field(
+        default="fallback",
+        description="Playlist name to loop when the pipeline falls behind",
+    )
+    generation: MusicGenConfig = Field(default_factory=MusicGenConfig)
+
+
+class SegmentTiming(BaseModel):
+    music_block_minutes: tuple[int, int] = Field(
+        default=(15, 25),
+        description="Min/max minutes of music between DJ segments",
+    )
+    dj_segment_max_seconds: int = Field(
+        default=45,
+        description="Max length of a DJ speech segment in seconds",
+    )
+    news_interval_minutes: int = Field(
+        default=30,
+        description="Approximate minutes between tech news breaks",
+    )
+
+
+class StreamConfig(BaseModel):
+    format: Literal["icecast", "rtmp"] = "icecast"
+    host: str = "localhost"
+    port: int = 8000
+    mount: str = "/stream"
+    password: str = "hackme"
+    bitrate: int = 192
+    station_url: str = ""
+
+
+class QueueConfig(BaseModel):
+    base_dir: str = Field(default="queue", description="Base directory for all queue files")
+    music_dir: str = Field(default="queue/music", description="Directory for music tracks")
+    banter_dir: str = Field(default="queue/banter", description="Directory for DJ banter segments")
+
+
+class StationConfig(BaseModel):
+    name: str = Field(description="Station display name")
+    tagline: str = Field(default="", description="Short station slogan")
+    description: str = Field(default="", description="Longer description of the station concept")
+    genre: str = Field(description="Primary genre or vibe")
+    tone: str = Field(
+        default="",
+        description="Overall tone guidance for all generated content",
+    )
+    dj: DJPersona
+    news_topics: list[str] = Field(
+        default_factory=list,
+        description="Topics for news break segments (e.g. 'technology', 'gaming')",
+    )
+    vllm: VLLMConfig = Field(default_factory=VLLMConfig)
+    tts: TTSConfig = Field(default_factory=TTSConfig)
+    music: MusicConfig
+    timing: SegmentTiming = Field(default_factory=SegmentTiming)
+    stream: StreamConfig = Field(default_factory=StreamConfig)
+    queue: QueueConfig = Field(default_factory=QueueConfig)
+
+
+def load_station(path: str | Path) -> StationConfig:
+    path = Path(path)
+    with path.open() as f:
+        raw = yaml.safe_load(f)
+    return StationConfig(**raw)
