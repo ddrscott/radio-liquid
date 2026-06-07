@@ -9,12 +9,16 @@ from openai import AsyncOpenAI
 from .config import StationConfig
 from .models import RadioSegment
 
-DJ_MOODS = [
-    {"name": "quick", "weight": 3, "segue": "1 punchy sentence", "news": "2-3 sentences, snappy", "max_tokens": 150},
-    {"name": "standard", "weight": 4, "segue": "2-3 sentences", "news": "4-5 sentences", "max_tokens": 300},
-    {"name": "extended", "weight": 2, "segue": "3-5 sentences, tell a quick anecdote or joke", "news": "6-8 sentences, go deeper on one story and editorialize", "max_tokens": 500},
-    {"name": "deep_dive", "weight": 1, "segue": "A LONG 500-700 word monologue (~4 minutes of talking). Tell a sprawling nerdy story with multiple parts — start with one topic, branch into a tangent, then another tangent, weave in a personal anecdote, a hot take, and circle back. Cover retro gaming memories, programming rants, pixel art theories, tech history, or all of the above. Do NOT wrap up early. Keep going. Fill the full length", "news": "A LONG 500-700 word editorial (~5 minutes of talking). Pick the most interesting headline and do a full deep dive — give background context, share multiple hot takes, connect it to retro gaming and coding culture, tell 2-3 related anecdotes, go on tangents about the industry, and really unpack the implications. Do NOT wrap up early. Keep going. This is your feature segment, make it count", "max_tokens": 2000},
-]
+DJ_MOODS = {
+    "short": [
+        {"name": "quick", "weight": 5, "segue": "1 dry, deadpan sentence", "intro": "1 dry sentence introducing the next track by name", "news": "1-2 sentences per headline, dark humor, state the punchline like it's obvious", "max_tokens": 150},
+        {"name": "standard", "weight": 3, "segue": "2-3 sentences, sardonic observation", "intro": "1-2 sentences, name the track and a wry comment about it", "news": "2-3 sentences per headline, find the darkest funniest angle on each", "max_tokens": 300},
+    ],
+    "long": [
+        {"name": "extended", "weight": 3, "segue": "3-5 sentences, a short deadpan editorial or dark observation about the industry", "intro": "2-3 sentences, introduce the track with a sardonic observation", "news": "4-6 sentences, pick the most absurd headline and do a straight-faced satirical take", "max_tokens": 500},
+        {"name": "deep_dive", "weight": 1, "segue": "A LONG 400-600 word monologue (~4 minutes). Deadpan editorial delivered completely straight. Pick one topic and methodically dismantle it with escalating dark humor. Each sentence should land harder than the last. State uncomfortable truths as if reading a weather report. Do NOT be upbeat. Do NOT wrap up with a positive spin. Fill the full length", "intro": "2-3 sentences, introduce the track with a sardonic observation", "news": "A LONG 400-600 word editorial (~4 minutes). Pick the most absurd headline and deliver a full Onion-style deep dive — straight-faced satirical analysis, dark implications stated as obvious facts, fake-reasonable conclusions that reveal the absurdity. Do NOT be upbeat. Do NOT wrap up with hope. Keep the deadpan going the entire time. Fill the full length", "max_tokens": 2000},
+    ],
+}
 
 _SEGMENT_SCHEMA = {
     "type": "object",
@@ -22,7 +26,7 @@ _SEGMENT_SCHEMA = {
         "segment_id": {"type": "string"},
         "segment_type": {
             "type": "string",
-            "enum": ["intro", "music_segue", "news_break", "outro"],
+            "enum": ["intro", "music_segue", "track_intro", "news_break", "outro"],
         },
         "music_context": {"type": "string"},
         "spoken_script": {"type": "string"},
@@ -30,6 +34,11 @@ _SEGMENT_SCHEMA = {
     "required": ["segment_id", "segment_type", "music_context", "spoken_script"],
     "additionalProperties": False,
 }
+
+
+def pick_mood(pool: str = "short") -> dict:
+    moods = DJ_MOODS[pool]
+    return random.choices(moods, weights=[m["weight"] for m in moods])[0]
 
 
 def build_system_prompt(config: StationConfig) -> str:
@@ -48,9 +57,10 @@ Your catchphrases (use sparingly and naturally):
 Rules:
 - Follow the Length instruction exactly — it tells you how long this segment should be.
 - Write ONLY the words you would speak aloud in the "spoken_script" field. No stage directions, no parentheticals, no sound effects markup.
-- Be conversational and natural, like you're talking to a friend who's coding.
-- Reference the music context when transitioning between tracks.
-- For news breaks, be informative but keep your quirky personality.
+- Be direct and dry. No filler, no enthusiasm, no exclamation marks. State things matter-of-factly.
+- Never say "folks", "friends", "guys", or address the audience warmly. You're talking AT them.
+- For news, find the darkest or most absurd angle and state it like it's obvious. Think Onion News headlines.
+- Humor comes from understatement and stating uncomfortable truths as if reading a grocery list.
 
 You MUST respond with JSON using exactly these fields: segment_id, segment_type, music_context, spoken_script
 """
@@ -68,15 +78,22 @@ async def generate_segment(
     config: StationConfig,
     segment_type: str,
     context: str = "",
+    mood_pool: str = "short",
 ) -> RadioSegment:
     seg_id = uuid.uuid4().hex[:8]
-    mood = random.choices(DJ_MOODS, weights=[m["weight"] for m in DJ_MOODS])[0]
+    mood = pick_mood(mood_pool)
 
-    length_guide = mood["news"] if segment_type == "news_break" else mood["segue"]
+    if segment_type == "news_break":
+        length_guide = mood["news"]
+    elif segment_type == "track_intro":
+        length_guide = mood.get("intro", mood["segue"])
+    else:
+        length_guide = mood["segue"]
 
     prompt = {
         "intro": f"Generate an intro segment to open the show. Context: {context}",
         "music_segue": f"Generate a transition between tracks. Context: {context}",
+        "track_intro": f"Introduce the next track. Context: {context}",
         "news_break": f"Generate a tech news break segment. Context: {context}",
         "outro": f"Generate a short outro/sign-off segment. Context: {context}",
     }[segment_type]

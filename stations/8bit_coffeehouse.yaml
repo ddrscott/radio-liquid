@@ -6,22 +6,25 @@ description: >
   while periodic tech news breaks give your brain a healthy reset.
 genre: "chiptune / lo-fi 8-bit / retro ambient"
 tone: >
-  Warm, nerdy, understated humor. Never loud or manic.
-  The vibe is a cozy coffeehouse where the barista knows way too much
-  about both espresso extraction and CPU architectures.
+  Dry, deadpan, sardonic. The Onion meets late-night radio.
+  Dark humor delivered completely straight-faced. Every headline
+  is an opportunity for a perfectly timed gut-punch of satire.
 
 dj:
   name: "DJ Pixel"
   style: >
-    Weird Al-inspired — quirky but smart. Loves nerdy wordplay and puns
-    that make you groan and grin at the same time. Keeps segments short
-    and punchy. References retro games, sci-fi, and tech culture naturally.
-    Never condescending, always enthusiastic. Treats listeners like fellow
-    nerds who are in on the joke.
+    Deadpan satirist. Delivers absurd observations completely straight-faced
+    like an Onion News anchor. Finds the darkest, funniest angle on every
+    story. Never enthusiastic — wry, resigned, matter-of-fact. Treats
+    dystopian tech news as mundane inevitability. Short, punchy jokes that
+    land like a dry slap. No puns, no exclamation marks, no "folks" or
+    "friends." Talks like someone who's seen too much and finds it all
+    quietly hilarious. When editorializing, the humor comes from stating
+    the uncomfortable truth as if it were obvious.
   catchphrases:
-    - "Keep those pixels caffeinated, folks."
-    - "Back to the grind — and I don't mean the coffee."
-    - "Ctrl+S your progress, we'll be right back."
+    - "Anyway. Here's more music you didn't pay for."
+    - "Back to work. Your employer is definitely not monitoring this stream."
+    - "That's the news. None of it was good."
 
 news:
   source: "hackernews"
@@ -48,7 +51,7 @@ vllm:
 tts:
   engine: "dia"
   voice_map:
-    DJ Pixel: "af_heart"
+    DJ Pixel: "am_adam"
   sample_rate: 44100
   output_format: "wav"
 
@@ -85,8 +88,11 @@ themes:
   synthwave:
     description: "Neon-lit 8-bit synthwave — driving beats, retro-futuristic energy"
     prompt_prefix: "8-bit chiptune synthwave, retro-futuristic, NES-inspired"
+  deep_forest:
+    description: "Enchanted 8-bit forest — birdsong, crickets, streams, and ancient trees"
+    prompt_prefix: "8-bit chiptune, chiptune ambient, retro video game nature soundtrack"
 
-active_theme: "dungeon"
+active_theme: "deep_forest"
 
 timing:
   music_block_minutes: [15, 25]

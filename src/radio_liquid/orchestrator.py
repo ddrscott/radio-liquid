@@ -15,14 +15,16 @@ from .script_factory import create_client, generate_segment
 from .tts import synthesize_segment
 
 SEGUE_CONTEXTS = [
-    "Transitioning from an upbeat chiptune banger to a mellow pixel art ambient track",
-    "Coming back from a chill 8-bit lo-fi groove, heading into a retro RPG overworld theme",
-    "After a fast-paced chip-hop beat, settling into a warm NES-style lullaby",
-    "Between two classic chiptune tracks — one was arcade-inspired, next is more atmospheric",
-    "Wrapping up a Game Boy-style melody, moving into a dreamy synthesizer piece",
-    "Just finished a glitchy noise-textured piece, now into something warm and mellow",
-    "Coming off a high-energy synthwave track, cooling down with ambient chiptune",
-    "After a dark dungeon crawl soundtrack, switching to something bright and bouncy",
+    "Transitioning between tracks",
+    "Coming back from something mellow, heading into a different vibe",
+    "Between two tracks — make a sardonic observation about the music or life in general",
+    "Just finished a track, moving on to the next one",
+]
+
+TRACK_INTROS = [
+    "And now for something completely different.",
+    "Hold your ears, they're about to dance away.",
+    "Brain activation in 3, 2, 1.",
 ]
 
 NEWS_CONTEXTS = [
@@ -38,13 +40,13 @@ NEWS_CONTEXTS = [
 
 
 def _fallback_script(seg_type: str, config: StationConfig) -> str:
-    name = config.dj.name
     station = config.name
     fallbacks = {
-        "intro": f"Hey there, you're tuned in to {station}. I'm {name}, and we've got a fresh batch of chiptune goodness brewing for you. Settle in and let's get to work.",
-        "music_segue": f"That was a real gem. Coming up next, we've got another pixel-perfect track to keep you in the zone. Stay locked in.",
-        "news_break": f"Quick tech break! The developer world never sleeps, and neither do I — well, I'm software, so that checks out. Here's what's buzzing in tech today.",
-        "outro": f"That's all from {station} for now. I'm {name} — keep those pixels caffeinated, folks. See you next session.",
+        "intro": f"You're listening to {station}. You're welcome.",
+        "music_segue": "Anyway. Here's more music.",
+        "track_intro": random.choice(TRACK_INTROS),
+        "news_break": "The news happened. None of it was good.",
+        "outro": f"That's {station}. Back to work. Your employer is definitely not monitoring this stream.",
     }
     return fallbacks.get(seg_type, fallbacks["music_segue"])
 
@@ -66,12 +68,13 @@ async def generate_and_queue(
     seg_type: str,
     context: str,
     banter_dir: Path,
+    mood_pool: str = "short",
 ) -> Path | None:
     """Generate a single DJ segment and queue it."""
     client = create_client(config)
 
     try:
-        segment = await generate_segment(client, config, seg_type, context)
+        segment = await generate_segment(client, config, seg_type, context, mood_pool=mood_pool)
         print(f"  [script] {segment.spoken_script[:80]}...")
     except Exception as e:
         print(f"  [fallback] LLM failed ({e})")
@@ -119,22 +122,38 @@ async def _fetch_news(config: StationConfig, seen_ids: set[int]) -> tuple[str, s
     return "news_break", random.choice(NEWS_CONTEXTS)
 
 
+async def _get_next_track_name(telnet_port: int = 1234) -> str | None:
+    """Ask Liquidsoap what track is queued next."""
+    try:
+        with socket.create_connection(("localhost", telnet_port), timeout=5) as sock:
+            sock.sendall(b"dungeon.next\n")
+            resp = sock.recv(4096).decode().strip()
+            if resp and "END" in resp:
+                resp = resp.replace("END", "").strip()
+            if resp:
+                name = resp.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                return name.replace("_", " ").replace("-", " ")
+    except (ConnectionRefusedError, OSError):
+        pass
+    return None
+
+
+SHORT_INTERVAL = 10
+LONG_INTERVAL = 60
+
+
 async def run(station_path: str, theme: str | None = None):
     """Main orchestrator loop — runs forever."""
     config = load_station(station_path, theme=theme)
     banter_dir = Path(config.queue.banter_dir)
     banter_dir.mkdir(parents=True, exist_ok=True)
-    timing = config.timing
     nc = config.news
     seen_ids: set[int] = set()
 
     print(f"=== {config.name} Orchestrator ===")
     print(f"DJ: {config.dj.name}")
-    print(f"Music block: {timing.music_block_minutes[0]}-{timing.music_block_minutes[1]} min")
-    print(f"News: {nc.stories_per_break} stories/break, "
-          f"force every {nc.force_news_every} cycles, "
-          f"{nc.news_chance:.0%} random chance, "
-          f"scanning top {nc.fetch_depth}")
+    print(f"Schedule: short break every {SHORT_INTERVAL}min, long-form every {LONG_INTERVAL}min")
+    print(f"News: {nc.stories_per_break} stories/break, scanning top {nc.fetch_depth}")
     print()
 
     print("[intro] Opening the show...")
@@ -143,23 +162,38 @@ async def run(station_path: str, theme: str | None = None):
     )
 
     cycle = 0
+    minutes_since_long = 0
     while True:
-        wait_minutes = random.randint(*timing.music_block_minutes)
-        print(f"\n[wait] Music playing for {wait_minutes} minutes...")
-        await asyncio.sleep(wait_minutes * 60)
+        wait = SHORT_INTERVAL
+        print(f"\n[wait] Music playing for {wait} minutes...")
+        await asyncio.sleep(wait * 60)
 
         cycle += 1
+        minutes_since_long += wait
+        is_long = minutes_since_long >= LONG_INTERVAL
 
-        is_news = False
-        if nc.force_news_every > 0 and cycle % nc.force_news_every == 0:
-            is_news = True
-        elif random.random() < nc.news_chance:
-            is_news = True
-
-        if is_news:
+        if is_long:
+            minutes_since_long = 0
             seg_type, context = await _fetch_news(config, seen_ids)
+            mood_pool = "long"
+            print(f"[{seg_type}] Long-form segment #{cycle}...")
+        elif random.random() < 0.4:
+            track_name = await _get_next_track_name()
+            if track_name:
+                opener = random.choice(TRACK_INTROS)
+                context = f'Use this opener: "{opener}" then introduce the track called "{track_name}".'
+            else:
+                context = f'Use this opener: "{random.choice(TRACK_INTROS)}" then introduce the next track.'
+            seg_type = "track_intro"
+            mood_pool = "short"
+            print(f"[track_intro] Introducing next track #{cycle}...")
+        elif random.random() < nc.news_chance:
+            seg_type, context = await _fetch_news(config, seen_ids)
+            mood_pool = "short"
+            print(f"[{seg_type}] Short news #{cycle}...")
         else:
             seg_type, context = "music_segue", random.choice(SEGUE_CONTEXTS)
+            mood_pool = "short"
+            print(f"[music_segue] Short break #{cycle}...")
 
-        print(f"[{seg_type}] Generating segment #{cycle}...")
-        await generate_and_queue(config, seg_type, context, banter_dir)
+        await generate_and_queue(config, seg_type, context, banter_dir, mood_pool)

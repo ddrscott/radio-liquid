@@ -1,0 +1,124 @@
+name: deep_forest
+description: "Enchanted 8-bit forest — birdsong, crickets, flowing streams, and ancient trees"
+style_prefix: "8-bit chiptune, chiptune ambient, retro video game nature soundtrack"
+
+tracks:
+  - name: morning_canopy
+    caption: "A warm, gentle chiptune ambient track with bright melodies over soft sustained pads. songbirds calling across a sunlit canopy. The bass is round and earthy beneath shimmering arpeggios."
+    bpm: 72
+    duration: 180
+    keyscale: "G major"
+
+  - name: creek_crossing
+    caption: "A flowing chiptune track with rapid bubbling arpeggios that simulate water rushing over stones. Soft melodic fragments drift above the rippling bass line. The atmosphere is cool and refreshing with a gentle forward momentum."
+    bpm: 85
+    duration: 160
+    keyscale: "D major"
+
+  - name: firefly_grove
+    caption: "A dreamy, twinkling chiptune ambient track with delicate high-pitched notes that flicker on and off like fireflies. The bass pulses slowly beneath sparse ethereal pads. Magical and serene with a quiet sense of wonder."
+    bpm: 65
+    duration: 200
+    keyscale: "Eb major"
+
+  - name: owl_hollow
+    caption: "A mysterious, nocturnal chiptune track with deep resonant bass tones and low hooting melodic phrases spaced far apart. Quiet rustling textures and distant high-pitched clicks create a nighttime forest atmosphere. Dark and contemplative."
+    bpm: 60
+    duration: 190
+    keyscale: "C minor"
+
+  - name: frog_pond
+    caption: "A playful, bouncy chiptune track with short percussive bass notes that pop like frogs croaking. Rapid staccato melodies leap between registers in unpredictable rhythmic patterns. Warm and humid atmosphere with a lively, organic groove."
+    bpm: 110
+    duration: 120
+    keyscale: "F major"
+
+  - name: ancient_oak
+    caption: "A majestic, slow chiptune track with deep sustained bass chords and a grand ascending melodic line. The arrangement is patient and towering, building through layers of warm harmonies. Awe-inspiring and reverent with immense depth."
+    bpm: 55
+    duration: 210
+    keyscale: "C major"
+
+  - name: woodland_chase
+    caption: "A fast, energetic chiptune track with rapid running arpeggios and urgent staccato percussion. The melody darts through quick directional changes like an animal sprinting through undergrowth. Breathless excitement with a bright, adventurous tone."
+    bpm: 155
+    duration: 90
+    keyscale: "A minor"
+
+  - name: rain_on_leaves
+    caption: "A gentle, rhythmic chiptune ambient track with soft random high-pitched taps that simulate raindrops on foliage. A warm droning bass sustains beneath delicate pattering textures. Cozy, meditative, and deeply calming."
+    bpm: 70
+    duration: 185
+    keyscale: "Ab major"
+
+  - name: cicada_dusk
+    caption: "A hypnotic chiptune track with a buzzing sustained high-pitched drone that swells and fades like cicada song. Warm pulsing bass tones throb beneath the shimmering surface. The mood is hazy and golden with a late-summer evening atmosphere."
+    bpm: 78
+    duration: 170
+    keyscale: "Bb major"
+
+  - name: mushroom_glade
+    caption: "A quirky, whimsical chiptune track with bouncing detuned arpeggios and a wobbly bass line. Playful melodic fragments hop between octaves with a mischievous energy. Colorful and slightly surreal with a fairy-tale atmosphere."
+    bpm: 98
+    duration: 130
+    keyscale: "F# major"
+
+  - name: wolf_moon
+    caption: "A haunting, atmospheric chiptune track with a soaring sustained lead melody that rises and falls like a distant howl. Deep bass drones anchor the arrangement beneath cold shimmering textures. Lonesome and wild with epic nocturnal beauty."
+    bpm: 68
+    duration: 195
+    keyscale: "E minor"
+
+  - name: sunbeam_trail
+    caption: "A bright, cheerful chiptune track with sparkling ascending arpeggios and a warm bouncing bass. The melody is optimistic and inviting with gentle rhythmic accents. Light streams through the arrangement creating a golden, peaceful energy."
+    bpm: 105
+    duration: 140
+    keyscale: "D major"
+
+  - name: hidden_waterfall
+    caption: "A powerful, cascading chiptune track with a roaring white noise texture beneath bright crashing melodic runs. Deep thundering bass swells rise and fall while shimmering high arpeggios scatter like mist. Grand and immersive with natural force."
+    bpm: 88
+    duration: 155
+    keyscale: "F minor"
+
+  - name: cricket_symphony
+    caption: "A delicate, rhythmic chiptune ambient track with rapid chirping high-register patterns that pulse in overlapping waves. Soft warm bass tones glow beneath the intricate surface texture. Peaceful nighttime atmosphere with complex organic rhythms."
+    bpm: 75
+    duration: 175
+    keyscale: "A major"
+
+  - name: moss_and_stone
+    caption: "A calm, grounded chiptune ambient track with slow heavy bass notes and gentle melodic fragments that emerge and dissolve. The arrangement is minimal and earthy with a sense of deep stillness. Ancient and patient with warm low-end."
+    bpm: 58
+    duration: 200
+    keyscale: "Db major"
+
+  - name: bird_migration
+    caption: "A sweeping, uplifting chiptune track with soaring melodic lines that climb steadily higher over a driving rhythmic bass. Multiple melodic voices layer and interweave like a flock in formation. Triumphant energy with a sense of vast open sky."
+    bpm: 120
+    duration: 135
+    keyscale: "G major"
+
+  - name: storm_approaching
+    caption: "A dark, building chiptune track with rumbling low bass that grows louder and more insistent. Sharp crackling high-pitched accents punctuate the growing tension. The arrangement escalates relentlessly from quiet unease to thundering intensity."
+    bpm: 92
+    duration: 150
+    keyscale: "D minor"
+
+  - name: after_the_rain
+    caption: "A fresh, sparkling chiptune track with bright dripping melodic notes over a warm renewed bass line. The atmosphere is clean and alive with gentle bird-like trills returning one by one. Hopeful and cleansed with delicate beauty."
+    bpm: 82
+    duration: 165
+    keyscale: "Bb major"
+
+  - name: fox_den
+    caption: "A sneaky, soft chiptune track with a light tiptoeing bass line and quiet melodic phrases that creep cautiously. Quick darting runs break the stillness before settling back into careful silence. Intimate and curious with a playful undercurrent."
+    bpm: 95
+    duration: 125
+    keyscale: "E major"
+
+  - name: starlight_clearing
+    caption: "A vast, peaceful chiptune ambient track with gentle sustained chords and tiny twinkling high-register notes scattered like stars. The bass is deep and warm beneath an expansive airy arrangement. Serene and infinite with quiet nighttime wonder."
+    bpm: 62
+    duration: 205
+    keyscale: "F major"
