@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import random
+import re
 import socket
+import time
 import uuid
 from pathlib import Path
 
@@ -42,11 +45,11 @@ NEWS_CONTEXTS = [
 def _fallback_script(seg_type: str, config: StationConfig) -> str:
     station = config.name
     fallbacks = {
-        "intro": f"You're listening to {station}. You're welcome.",
-        "music_segue": "Anyway. Here's more music.",
+        "intro": f"You're listening to {station}. Glad you're here.",
+        "music_segue": "Anyway. More music.",
         "track_intro": random.choice(TRACK_INTROS),
-        "news_break": "The news happened. None of it was good.",
-        "outro": f"That's {station}. Back to work. Your employer is definitely not monitoring this stream.",
+        "news_break": "That's the news. Mostly bad. Back to the good stuff.",
+        "outro": f"That's {station}. Thanks for listening. Here's something better than the headlines.",
     }
     return fallbacks.get(seg_type, fallbacks["music_segue"])
 
@@ -63,6 +66,22 @@ def queue_to_liquidsoap(wav_path: Path, telnet_port: int = 1234) -> bool:
         return False
 
 
+LOG_DIR = Path("queue/logs")
+
+
+def _log_transcript(segment: RadioSegment, base_dir: Path) -> None:
+    log_dir = base_dir / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "ts": time.time(),
+        "id": segment.segment_id,
+        "type": segment.segment_type,
+        "script": segment.spoken_script,
+    }
+    with open(log_dir / "transcripts.jsonl", "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
 async def generate_and_queue(
     config: StationConfig,
     seg_type: str,
@@ -75,7 +94,7 @@ async def generate_and_queue(
 
     try:
         segment = await generate_segment(client, config, seg_type, context, mood_pool=mood_pool)
-        print(f"  [script] {segment.spoken_script[:80]}...")
+        print(f"  [script] {segment.spoken_script}")
     except Exception as e:
         print(f"  [fallback] LLM failed ({e})")
         segment = RadioSegment(
@@ -84,6 +103,8 @@ async def generate_and_queue(
             music_context=context,
             spoken_script=_fallback_script(seg_type, config),
         )
+
+    _log_transcript(segment, banter_dir.parent)
 
     wav_path = synthesize_segment(
         segment.spoken_script,
@@ -122,16 +143,18 @@ async def _fetch_news(config: StationConfig, seen_ids: set[int]) -> tuple[str, s
     return "news_break", random.choice(NEWS_CONTEXTS)
 
 
-async def _get_next_track_name(telnet_port: int = 1234) -> str | None:
+async def _get_next_track_name(config: StationConfig, telnet_port: int = 1234) -> str | None:
     """Ask Liquidsoap what track is queued next."""
+    playlist_id = config.active_theme or "music"
     try:
         with socket.create_connection(("localhost", telnet_port), timeout=5) as sock:
-            sock.sendall(b"dungeon.next\n")
+            sock.sendall(f"{playlist_id}.next\n".encode())
             resp = sock.recv(4096).decode().strip()
             if resp and "END" in resp:
                 resp = resp.replace("END", "").strip()
-            if resp:
+            if resp and "ERROR" not in resp:
                 name = resp.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+                name = re.sub(r'_\d+bpm.*$', '', name)
                 return name.replace("_", " ").replace("-", " ")
     except (ConnectionRefusedError, OSError):
         pass
@@ -178,7 +201,7 @@ async def run(station_path: str, theme: str | None = None):
             mood_pool = "long"
             print(f"[{seg_type}] Long-form segment #{cycle}...")
         elif random.random() < 0.4:
-            track_name = await _get_next_track_name()
+            track_name = await _get_next_track_name(config)
             if track_name:
                 opener = random.choice(TRACK_INTROS)
                 context = f'Use this opener: "{opener}" then introduce the track called "{track_name}".'
