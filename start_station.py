@@ -127,13 +127,15 @@ def main():
     parser = argparse.ArgumentParser(description="Start the radio station")
     parser.add_argument("station", nargs="?", default="stations/8bit_coffeehouse.yaml",
                         help="Path to station config YAML")
+    parser.add_argument("--theme", type=str, default=None,
+                        help="Music theme to play (subdirectory of queue/music/)")
     parser.add_argument("--local", action="store_true",
                         help="Output to local file instead of Icecast (no icecast needed)")
     parser.add_argument("--no-vllm", action="store_true",
                         help="Skip starting vLLM (use if already running)")
     args = parser.parse_args()
 
-    config = load_station(args.station)
+    config = load_station(args.station, theme=args.theme)
 
     signal.signal(signal.SIGINT, cleanup)
     signal.signal(signal.SIGTERM, cleanup)
@@ -141,6 +143,9 @@ def main():
     print(f"╔══════════════════════════════════════╗")
     print(f"║  {config.name:^34s}  ║")
     print(f"║  {config.tagline:^34s}  ║")
+    if config.active_theme:
+        theme_label = f"Theme: {config.active_theme}"
+        print(f"║  {theme_label:^34s}  ║")
     print(f"╚══════════════════════════════════════╝")
     print()
 
@@ -178,7 +183,7 @@ def main():
 
     from src.radio_liquid.orchestrator import run
     try:
-        asyncio.run(run(args.station))
+        asyncio.run(run(args.station, theme=args.theme))
     except KeyboardInterrupt:
         cleanup()
 

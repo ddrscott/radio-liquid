@@ -10,5 +10,6 @@ dependencies = [
     "pydantic-ai>=1.106.0",
     "pyyaml>=6.0.3",
     "soundfile>=0.13.1",
+    "vector-quantize-pytorch>=1.29.1",
     "vllm>=0.22.1",
 ]

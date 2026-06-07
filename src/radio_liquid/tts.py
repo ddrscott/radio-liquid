@@ -18,12 +18,20 @@ def get_pipeline() -> KPipeline:
     return _pipeline
 
 
+def _normalize(audio: np.ndarray, target_db: float = -3.0) -> np.ndarray:
+    peak = np.max(np.abs(audio))
+    if peak < 1e-6:
+        return audio
+    target_peak = 10 ** (target_db / 20)
+    return audio * (target_peak / peak)
+
+
 def synthesize(text: str, output_path: Path, voice: str = "af_heart", speed: float = 1.0) -> Path:
     pipe = get_pipeline()
     chunks: list[np.ndarray] = []
     for _gs, _ps, audio in pipe(text, voice=voice, speed=speed):
         chunks.append(audio)
-    combined = np.concatenate(chunks)
+    combined = _normalize(np.concatenate(chunks))
     sf.write(str(output_path), combined, 24000)
     return output_path
 

@@ -75,6 +75,19 @@ music:
       warm pixel art vibes, mellow chip-hop beats, focus music,
       NES-inspired ambient with soft arpeggios
 
+themes:
+  coffeehouse:
+    description: "Mellow lo-fi coffeehouse — warm, cozy, deep work vibes"
+    prompt_prefix: "8-bit chiptune, lo-fi retro game ambient, NES-inspired"
+  dungeon:
+    description: "Dark dungeon crawl — torchlit corridors, boss battles, cursed treasure"
+    prompt_prefix: "8-bit chiptune, dark retro game soundtrack, NES-inspired"
+  synthwave:
+    description: "Neon-lit 8-bit synthwave — driving beats, retro-futuristic energy"
+    prompt_prefix: "8-bit chiptune synthwave, retro-futuristic, NES-inspired"
+
+active_theme: "dungeon"
+
 timing:
   music_block_minutes: [15, 25]
   dj_segment_max_seconds: 45

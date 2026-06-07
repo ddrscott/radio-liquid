@@ -1,0 +1,52 @@
+name: coffeehouse
+description: "Mellow lo-fi coffeehouse — warm, cozy, and perfect for deep work"
+style_prefix: "8-bit chiptune, lo-fi retro game ambient, NES-inspired"
+
+tracks:
+  - name: mellow_lofi_study
+    caption: "mellow study beat, gentle square wave arpeggios over slow steady beat with soft triangle wave bass, warm cozy retro game save room, focused deep work ambient with subtle reverb"
+    bpm: 85
+    duration: 150
+    keyscale: "C major"
+
+  - name: bouncy_gameboy
+    caption: "upbeat Game Boy-style with bouncy pulse wave melodies and chip-hop drum patterns, energetic but not aggressive, friendly overworld theme, catchy melodic hooks with charm"
+    bpm: 120
+    duration: 90
+    keyscale: "G major"
+
+  - name: dreamy_ambient
+    caption: "dreamy ambient, slow evolving pad-like square waves with gentle noise textures, sparse melodic notes over minimal beat, ethereal spacious floating through pixel art galaxy, deep focus"
+    bpm: 70
+    duration: 180
+    keyscale: "D minor"
+
+  - name: romantic_ballad
+    caption: "romantic ballad, tender heartfelt melodies with gentle arpeggiated accompaniment, warm intimate love theme from 16-bit RPG, soft bass with delicate percussion, bittersweet beautiful"
+    bpm: 78
+    duration: 135
+    keyscale: "Ab major"
+
+  - name: melancholic_heartbreak
+    caption: "melancholic sorrowful minor key melody with slow aching phrases, sparse arrangement with lonely echoing notes over minimal heartbeat bass, sad ending screen of beloved retro game, deeply emotional"
+    bpm: 68
+    duration: 160
+    keyscale: "F minor"
+
+  - name: epic_action
+    caption: "epic action, intense driving pulse wave melodies with rapid arpeggios and pounding drums, boss battle energy with heroic hooks, fast urgent powerful charging into final stage, adrenaline-pumping"
+    bpm: 155
+    duration: 100
+    keyscale: "E minor"
+
+  - name: chase_scene
+    caption: "chase scene, relentless rapid-fire runs with aggressive percussion, tension-building minor key sequences that escalate and resolve, pursuit through neon-lit pixel streets, high stakes"
+    bpm: 140
+    duration: 80
+    keyscale: "B minor"
+
+  - name: gentle_music_box
+    caption: "gentle piano study music, soft melodic lines like a music box crossed with NES over minimal percussion, simple beautiful repetitive meditative, like Satie composed for Game Boy"
+    bpm: 75
+    duration: 140
+    keyscale: "Eb major"

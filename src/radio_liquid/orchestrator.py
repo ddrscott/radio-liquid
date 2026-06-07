@@ -119,9 +119,9 @@ async def _fetch_news(config: StationConfig, seen_ids: set[int]) -> tuple[str, s
     return "news_break", random.choice(NEWS_CONTEXTS)
 
 
-async def run(station_path: str):
+async def run(station_path: str, theme: str | None = None):
     """Main orchestrator loop — runs forever."""
-    config = load_station(station_path)
+    config = load_station(station_path, theme=theme)
     banter_dir = Path(config.queue.banter_dir)
     banter_dir.mkdir(parents=True, exist_ok=True)
     timing = config.timing

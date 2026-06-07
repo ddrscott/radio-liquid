@@ -1,0 +1,125 @@
+name: dungeon
+description: "Dark dungeon crawl — bass drops, tension builds, boss battles, and cursed treasure"
+style_prefix: "8-bit chiptune, chiptune darksynth, retro video game soundtrack"
+
+tracks:
+  - name: descent_into_darkness
+    caption: "A dark, atmospheric chiptune track with a deep droning bass and sparse echoing arpeggios. The arrangement is minimal and suspenseful, featuring distant metallic percussion and a slow-building hypnotic groove. Cold, cavernous atmosphere with restrained melodies."
+    bpm: 65
+    duration: 160
+    keyscale: "C minor"
+
+  - name: goblin_horde
+    caption: "A frantic, high-energy 8-bit chiptune battle track with aggressive staccato leads and rapid-fire percussion. Punchy bass hits drive a chaotic rhythm with unpredictable melodic runs. The energy is relentless and urgent, building through layered synth lines."
+    bpm: 168
+    duration: 85
+    keyscale: "E minor"
+
+  - name: cursed_vault
+    caption: "A mysterious chiptune track with shimmering, detuned arpeggios and an unsettling music-box-like melody. The bass pulses slowly beneath glittering high-register patterns. The mood alternates between wonder and menace with an off-kilter, dreamlike quality."
+    bpm: 88
+    duration: 140
+    keyscale: "Ab minor"
+
+  - name: bone_dance
+    caption: "A bouncy, sinister chiptune waltz with playful staccato melodies and a swinging bass line. Sharp percussive hits accent the off-beats while the lead weaves between dark humor and elegance. The arrangement has a theatrical, macabre energy."
+    bpm: 132
+    duration: 110
+    keyscale: "D minor"
+    timesignature: "3"
+
+  - name: underground_river
+    caption: "A calm, flowing chiptune ambient track with gentle rippling arpeggios over a deep sustained drone. Soft textural layers create a meditative atmosphere with an undercurrent of mystery. The arrangement is spacious and unhurried with warm low-end."
+    bpm: 72
+    duration: 190
+    keyscale: "F minor"
+
+  - name: approaching_the_boss
+    caption: "A dramatic chiptune track that builds relentlessly from a low ominous pulse to a thundering crescendo. Heavy bass drops punctuate each phrase as layers of synth stack higher. The tension escalates without release, driving forward with epic urgency."
+    bpm: 100
+    duration: 150
+    keyscale: "Bb minor"
+
+  - name: dragon_fire
+    caption: "A maximum intensity chiptune boss battle track with blazing fast arpeggios and thundering bass drops. The lead melody soars heroically over aggressive chromatic counter-lines. Relentless energy with punchy kick drums and sharp snare hits driving the attack."
+    bpm: 175
+    duration: 95
+    keyscale: "G minor"
+
+  - name: victory_fanfare
+    caption: "A triumphant, warm chiptune victory theme resolving from minor tension to bright major celebration. Gentle chime-like arpeggios and a soaring melodic line create a sense of relief and joy. The bass is warm and supportive beneath celebratory harmonies."
+    bpm: 95
+    duration: 130
+    keyscale: "C major"
+
+  - name: torchlight_march
+    caption: "A brooding chiptune track with a steady marching groove and flickering tremolo textures. The bass walks methodically beneath patient melodic fragments. Dark and hypnotic with a sense of careful exploration and quiet determination."
+    bpm: 82
+    duration: 155
+    keyscale: "E minor"
+
+  - name: ghost_library
+    caption: "A haunting, ethereal chiptune ambient track with delicate high-register melodies over deep scholarly bass tones. The arrangement is sparse and reverent, creating an atmosphere of ancient wisdom and quiet dread. Airy textures float above a dark foundation."
+    bpm: 70
+    duration: 180
+    keyscale: "Db minor"
+
+  - name: bass_drop_cavern
+    caption: "A heavy chiptune darksynth track built around massive bass drops that shake the low end. Between drops, tense arpeggios build anticipation over stuttering percussion. Each drop hits harder than the last with distorted sub-bass and sharp attack transients."
+    bpm: 110
+    duration: 120
+    keyscale: "A minor"
+
+  - name: spider_nest
+    caption: "A creepy, skittering chiptune track with rapid high-pitched patterns that dart unpredictably over a deep throbbing bass. The rhythm is jittery and unsettling with sudden stops and starts. Dissonant intervals create constant unease beneath sharp percussive clicks."
+    bpm: 145
+    duration: 90
+    keyscale: "F# minor"
+
+  - name: lava_forge
+    caption: "A powerful, industrial chiptune track with heavy pounding rhythms and searing lead lines. Deep bass pulses throb beneath bright aggressive melodies that rise and fall in waves. The energy is hot and intense with a grinding, mechanical groove."
+    bpm: 125
+    duration: 135
+    keyscale: "G minor"
+
+  - name: crystal_depths
+    caption: "A shimmering chiptune ambient track with cascading bell-like arpeggios and deep resonant bass swells. The arrangement layers crystalline high tones over warm low drones, creating a vast underground cathedral atmosphere. Beautiful and slightly melancholic."
+    bpm: 76
+    duration: 200
+    keyscale: "Eb major"
+
+  - name: trap_corridor
+    caption: "A tense, suspenseful chiptune track with sharp staccato hits and a pulsing bass that builds through repeating phrases. Each cycle adds a new layer of urgency as the arrangement grows denser. Sudden dynamic shifts keep the listener on edge."
+    bpm: 92
+    duration: 145
+    keyscale: "B minor"
+
+  - name: undead_rave
+    caption: "A driving, aggressive chiptune darksynth track with relentless four-on-the-floor kicks and distorted bass drops. Buzzy lead synths shred over a dark, pumping groove. The energy is raw and unrelenting with acid-tinged arpeggios and heavy compression."
+    bpm: 138
+    duration: 105
+    keyscale: "D minor"
+
+  - name: ancient_throne
+    caption: "A majestic, ominous chiptune track with grand melodic phrases over a deep ceremonial bass groove. Regal and foreboding, the arrangement builds from sparse low tones to a towering wall of layered synths. Each phrase feels like a proclamation."
+    bpm: 85
+    duration: 170
+    keyscale: "C minor"
+
+  - name: final_descent
+    caption: "A chiptune darksynth track with an unstoppable downward momentum. Heavy bass drops cascade through descending chromatic sequences while the percussion drives relentlessly forward. The mix is dense and compressed with massive low-end weight and sharp high attacks."
+    bpm: 155
+    duration: 100
+    keyscale: "E minor"
+
+  - name: hidden_sanctuary
+    caption: "A peaceful, warm chiptune ambient track with gentle sustained chords and a soft melodic line. The bass is round and comforting beneath airy pad-like textures. A moment of calm refuge with a bittersweet undercurrent and delicate harmonic movement."
+    bpm: 68
+    duration: 175
+    keyscale: "A major"
+
+  - name: escape_the_dungeon
+    caption: "An exhilarating chiptune track that starts with a massive bass drop then launches into a breathless chase at full speed. Rapid arpeggios climb relentlessly while punchy kicks and snares drive an unstoppable forward momentum. Triumphant energy with urgent intensity."
+    bpm: 170
+    duration: 80
+    keyscale: "F minor"

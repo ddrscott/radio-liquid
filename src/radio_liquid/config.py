@@ -81,6 +81,11 @@ class StreamConfig(BaseModel):
     station_url: str = ""
 
 
+class ThemeConfig(BaseModel):
+    description: str = Field(default="", description="Short description of this theme's vibe")
+    prompt_prefix: str = Field(default="8-bit chiptune", description="Prefix added to all music generation prompts to maintain style")
+
+
 class QueueConfig(BaseModel):
     base_dir: str = Field(default="queue", description="Base directory for all queue files")
     music_dir: str = Field(default="queue/music", description="Directory for music tracks")
@@ -113,13 +118,22 @@ class StationConfig(BaseModel):
     vllm: VLLMConfig = Field(default_factory=VLLMConfig)
     tts: TTSConfig = Field(default_factory=TTSConfig)
     music: MusicConfig
+    themes: dict[str, ThemeConfig] = Field(default_factory=dict, description="Available music themes")
+    active_theme: str = Field(default="", description="Currently active theme (subdirectory of music_dir)")
     timing: SegmentTiming = Field(default_factory=SegmentTiming)
     stream: StreamConfig = Field(default_factory=StreamConfig)
     queue: QueueConfig = Field(default_factory=QueueConfig)
 
+    def music_path(self) -> str:
+        if self.active_theme:
+            return f"{self.queue.music_dir}/{self.active_theme}"
+        return self.queue.music_dir
 
-def load_station(path: str | Path) -> StationConfig:
+
+def load_station(path: str | Path, theme: str | None = None) -> StationConfig:
     path = Path(path)
     with path.open() as f:
         raw = yaml.safe_load(f)
+    if theme:
+        raw["active_theme"] = theme
     return StationConfig(**raw)
