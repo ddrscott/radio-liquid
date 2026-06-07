@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 class RadioSegment(BaseModel):
     segment_id: str = Field(description="Unique identifier for this segment")
-    segment_type: Literal["intro", "music_segue", "news_break", "outro"] = Field(
+    segment_type: Literal["intro", "music_segue", "track_intro", "news_break", "outro"] = Field(
         description="Type of radio segment"
     )
     music_context: str = Field(
