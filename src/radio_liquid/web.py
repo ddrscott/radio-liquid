@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 from collections import deque
 from pathlib import Path
 
+import os
+
 import httpx
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
@@ -15,7 +17,7 @@ from fastapi.responses import HTMLResponse
 app = FastAPI()
 
 ICECAST_ADMIN = "http://localhost:8888/admin/stats"
-ICECAST_AUTH = ("admin", "CHANGEME")
+ICECAST_AUTH = ("admin", os.environ.get("ICECAST_ADMIN_PASSWORD", "hackme"))
 TRANSCRIPT_LOG = Path("queue/logs/transcripts.jsonl")
 TRACK_HISTORY: deque[dict] = deque(maxlen=50)
 _last_track: str = ""

@@ -21,3 +21,6 @@ icecast/log/
 
 # Caches
 .cache/
+
+# Secrets
+.env

@@ -1,10 +1,27 @@
 from __future__ import annotations
 
+import os
+import re
 from pathlib import Path
 from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
+
+
+def _resolve_env_vars(obj):
+    """Replace ${VAR} patterns with environment variable values."""
+    if isinstance(obj, str):
+        return re.sub(
+            r'\$\{(\w+)\}',
+            lambda m: os.environ.get(m.group(1), m.group(0)),
+            obj,
+        )
+    if isinstance(obj, dict):
+        return {k: _resolve_env_vars(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_resolve_env_vars(v) for v in obj]
+    return obj
 
 
 class DJPersona(BaseModel):
@@ -133,7 +150,7 @@ class StationConfig(BaseModel):
 def load_station(path: str | Path, theme: str | None = None) -> StationConfig:
     path = Path(path)
     with path.open() as f:
-        raw = yaml.safe_load(f)
+        raw = _resolve_env_vars(yaml.safe_load(f))
     if theme:
         raw["active_theme"] = theme
     return StationConfig(**raw)

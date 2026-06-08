@@ -104,7 +104,7 @@ stream:
   host: "localhost"
   port: 8888
   mount: "/pixelbrew"
-  password: "CHANGEME"
+  password: "${ICECAST_SOURCE_PASSWORD}"
   bitrate: 192
   station_url: ""
 
